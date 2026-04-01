@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scrumban</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #FAFAF8;
+  --bg-secondary: #F4F3EF;
+  --bg-tertiary: #EDECE7;
+  --bg-card: #FFFFFF;
+  --border: #E4E2DC;
+  --border-light: #EEECEA;
+  --txt-primary: #1A1A17;
+  --txt-secondary: #6B6860;
+  --txt-tertiary: #A09E99;
+  --accent: #534AB7;
+  --accent-bg: #EEEDFE;
+  --accent-txt: #3C3489;
+  --red: #C84040;
+  --red-bg: #FCEBEB;
+  --red-txt: #501313;
+  --green: #3B6D11;
+  --green-bg: #EAF3DE;
+  --green-txt: #173404;
+  --yellow: #B87820;
+  --yellow-bg: #FAEEDA;
+  --yellow-txt: #412402;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'IBM Plex Sans', sans-serif; background: var(--bg-primary); color: var(--txt-primary); font-size: 13px; }
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+#app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* ── LOGIN ──────────────────────────────────────────────── */
+#login-screen {
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; background: var(--bg-secondary);
+}
+.login-box {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 36px 40px; width: 360px;
+  box-shadow: var(--shadow);
+}
+.login-logo { font-size: 20px; font-weight: 600; margin-bottom: 28px; color: var(--txt-primary); }
+.login-logo span { color: var(--accent); }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 11px; font-weight: 500; color: var(--txt-secondary); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.form-group input {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 13px; font-family: inherit;
+  background: var(--bg-primary); color: var(--txt-primary);
+  transition: border-color 0.15s;
+}
+.form-group input:focus { outline: none; border-color: var(--accent); }
+.btn-primary {
+  width: 100%; padding: 10px; background: var(--accent); color: #fff;
+  border: none; border-radius: 6px; font-size: 13px; font-weight: 500;
+  cursor: pointer; margin-top: 4px; font-family: inherit;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.88; }
+.login-error { color: var(--red); font-size: 12px; margin-top: 10px; text-align: center; }
+
+/* ── TOPBAR ─────────────────────────────────────────────── */
+#topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; height: 44px; min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.logo { font-size: 14px; font-weight: 600; color: var(--txt-primary); }
+.logo span { color: var(--accent); }
+.project-select {
+  font-size: 12px; padding: 4px 8px;
+  border: 1px solid var(--border); border-radius: 5px;
+  background: var(--bg-secondary); color: var(--txt-primary);
+  cursor: pointer; font-family: inherit;
+}
+.sprint-badge {
+  font-size: 11px; padding: 3px 8px;
+  background: var(--accent-bg); color: var(--accent-txt);
+  border-radius: 20px; font-weight: 500; white-space: nowrap;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; cursor: pointer; color: var(--txt-secondary);
+  position: relative; transition: background 0.12s;
+}
+.icon-btn:hover { background: var(--bg-secondary); }
+.notif-badge {
+  position: absolute; top: 3px; right: 3px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--red);
+  border: 1.5px solid var(--bg-card);
+}
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; cursor: pointer;
+}
+.btn-new {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 12px; background: var(--accent); color: #fff;
+  border: none; border-radius: 6px; font-size: 12px; font-weight: 500;
+  cursor: pointer; font-family: inherit; transition: opacity 0.15s;
+}
+.btn-new:hover { opacity: 0.88; }
+
+/* ── SUBBAR ─────────────────────────────────────────────── */
+#subbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; height: 38px; min-height: 38px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  gap: 8px; overflow-x: auto;
+}
+.tabs { display: flex; gap: 3px; }
+.tab {
+  padding: 4px 10px; border-radius: 5px; cursor: pointer;
+  font-size: 12px; color: var(--txt-secondary);
+  border: 1px solid transparent; white-space: nowrap;
+  transition: all 0.12s;
+}
+.tab.active {
+  background: var(--bg-card); color: var(--txt-primary);
+  border-color: var(--border); font-weight: 500;
+}
+.filters { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.filter-btn {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 9px; font-size: 11px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: 5px;
+  background: var(--bg-card); color: var(--txt-secondary); cursor: pointer;
+  transition: all 0.12s;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.ativo { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-txt); }
+.search-input {
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 5px;
+  font-size: 12px; font-family: inherit; background: var(--bg-card);
+  color: var(--txt-primary); width: 160px; transition: border-color 0.15s;
+}
+.search-input:focus { outline: none; border-color: var(--accent); }
+
+/* ── BOARD ──────────────────────────────────────────────── */
+#board-container {
+  display: flex; flex: 1; overflow: hidden;
+}
+#board {
+  display: flex; gap: 10px;
+  padding: 12px 14px; overflow-x: auto; flex: 1;
+  background: var(--bg-tertiary); align-items: flex-start;
+}
+
+/* ── COLUNA ─────────────────────────────────────────────── */
+.col {
+  min-width: 192px; width: 192px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.col-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; border-radius: 7px;
+}
+.col-title { font-size: 12px; font-weight: 500; }
+.col-count { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 10px; }
+.col-wip-warn { animation: pulse-border 1.5s infinite; }
+@keyframes pulse-border { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+.col-body {
+  display: flex; flex-direction: column; gap: 5px;
+  min-height: 40px; padding: 2px 0;
+  border-radius: 6px; transition: background 0.15s;
+}
+.col-body.drag-over { background: rgba(83,74,183,0.06); }
+
+/* ── CARD ───────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px; cursor: grab;
+  transition: border-color 0.12s, box-shadow 0.12s, opacity 0.12s;
+  position: relative;
+}
+.card:hover { border-color: #C8C5E8; box-shadow: var(--shadow); }
+.card.dragging { opacity: 0.45; cursor: grabbing; }
+.card.blocked { border-left: 3px solid var(--red); }
+.card.risco-alto::after {
+  content: '';
+  position: absolute; top: 6px; right: 6px;
+  width: 6px; height: 6px; border-radius: 50%; background: #EF9F27;
+}
+.card-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 500; padding: 2px 6px;
+  border-radius: 4px; margin-bottom: 5px;
+}
+.tag-feature { background: var(--accent-bg); color: var(--accent-txt); }
+.tag-bug { background: var(--red-bg); color: var(--red-txt); }
+.tag-debt { background: var(--yellow-bg); color: var(--yellow-txt); }
+.tag-devops { background: #E1F5EE; color: #04342C; }
+.tag-task { background: var(--bg-secondary); color: var(--txt-secondary); }
+.card-title { font-size: 12px; font-weight: 500; color: var(--txt-primary); line-height: 1.4; margin-bottom: 5px; }
+.card-sep { height: 1px; background: var(--border-light); margin: 5px 0; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; }
+.card-points {
+  font-size: 10px; font-weight: 500; padding: 2px 6px;
+  border-radius: 4px; background: var(--bg-secondary); color: var(--txt-secondary);
+}
+.card-footer { display: flex; align-items: center; gap: 4px; }
+.card-av {
+  width: 20px; height: 20px; border-radius: 50%;
+  font-size: 9px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.p-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.p-critica { background: #C84040; }
+.p-alta { background: #E24B4A; }
+.p-media { background: #EF9F27; }
+.p-baixa { background: #639922; }
+.blocked-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 9px; padding: 1px 5px;
+  background: var(--red-bg); color: #A32D2D;
+  border-radius: 3px; font-weight: 500; border: 1px solid #F7C1C1;
+}
+.card-indicators { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--txt-tertiary); margin-top: 5px; }
+.add-card {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; padding: 6px 10px; font-size: 11px; font-family: inherit;
+  color: var(--txt-tertiary); border: 1px dashed var(--border);
+  border-radius: 7px; background: transparent; cursor: pointer;
+  transition: all 0.12s;
+}
+.add-card:hover { background: var(--bg-secondary); color: var(--txt-secondary); border-color: var(--border); }
+
+/* ── METRICS BAR ────────────────────────────────────────── */
+#metrics-bar {
+  display: flex; gap: 8px; align-items: stretch;
+  padding: 8px 14px; border-top: 1px solid var(--border);
+  background: var(--bg-card); overflow-x: auto; flex-shrink: 0;
+}
+.metric {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 5px 10px; background: var(--bg-secondary);
+  border-radius: 6px; min-width: 80px;
+}
+.metric-label { font-size: 10px; color: var(--txt-secondary); display: flex; align-items: center; gap: 4px; }
+.metric-value { font-size: 15px; font-weight: 600; color: var(--txt-primary); font-family: 'IBM Plex Mono', monospace; }
+.metric-sub { font-size: 10px; color: var(--txt-tertiary); display: flex; align-items: center; gap: 3px; }
+.vel-bars { display: flex; gap: 2px; align-items: flex-end; height: 20px; margin-top: 2px; }
+.vel-bar { background: #AFA9EC; border-radius: 2px; width: 10px; }
+.vel-bar.cur { background: var(--accent); }
+
+/* ── MODAL CARD ─────────────────────────────────────────── */
+#modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100; backdrop-filter: blur(2px);
+}
+#modal-overlay.open { display: flex; }
+#modal {
+  background: var(--bg-card); border-radius: 12px;
+  width: 680px; max-width: 96vw; max-height: 88vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+.modal-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--border);
+}
+.modal-type { font-size: 10px; font-weight: 500; color: var(--txt-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.modal-title { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.modal-close {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--txt-secondary); transition: background 0.12s;
+}
+.modal-close:hover { background: var(--bg-secondary); }
+.modal-body { display: flex; flex: 1; overflow: hidden; }
+.modal-main { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.modal-side { width: 200px; flex-shrink: 0; border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.modal-section-title { font-size: 10px; font-weight: 600; color: var(--txt-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.modal-desc { font-size: 12px; color: var(--txt-secondary); line-height: 1.6; }
+.modal-side-item { font-size: 11px; }
+.modal-side-item strong { display: block; font-size: 10px; color: var(--txt-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+.checklist-item { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; }
+.checklist-item input[type=checkbox] { cursor: pointer; }
+.checklist-item span.done { text-decoration: line-through; color: var(--txt-tertiary); }
+.comment { padding: 8px 0; border-bottom: 1px solid var(--border-light); }
+.comment:last-child { border-bottom: none; }
+.comment-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11px; }
+.comment-autor { font-weight: 500; }
+.comment-ts { color: var(--txt-tertiary); }
+.comment-txt { font-size: 12px; color: var(--txt-secondary); line-height: 1.5; }
+.comment-input-row { display: flex; gap: 6px; margin-top: 8px; }
+.comment-input {
+  flex: 1; padding: 7px 10px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 12px; font-family: inherit;
+  background: var(--bg-primary); color: var(--txt-primary); resize: none;
+}
+.comment-input:focus { outline: none; border-color: var(--accent); }
+.btn-sm {
+  padding: 6px 12px; border-radius: 5px; font-size: 11px; font-weight: 500;
+  cursor: pointer; border: none; font-family: inherit;
+}
+.btn-sm-primary { background: var(--accent); color: #fff; }
+.btn-sm-danger { background: var(--red-bg); color: var(--red); border: 1px solid #F7C1C1; }
+.btn-sm-ghost { background: transparent; color: var(--txt-secondary); border: 1px solid var(--border); }
+.hist-item { font-size: 11px; color: var(--txt-secondary); padding: 3px 0; border-bottom: 1px solid var(--border-light); display: flex; gap: 8px; }
+.hist-item:last-child { border-bottom: none; }
+.hist-item .ts { color: var(--txt-tertiary); flex-shrink: 0; font-size: 10px; font-family: 'IBM Plex Mono', monospace; }
+
+/* ── PAINEL ADMIN ───────────────────────────────────────── */
+#admin-panel {
+  position: fixed; inset: 0; background: var(--bg-card);
+  z-index: 200; display: none; flex-direction: column;
+}
+#admin-panel.open { display: flex; }
+.admin-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.admin-tabs { display: flex; gap: 4px; padding: 12px 20px 0; border-bottom: 1px solid var(--border); }
+.admin-tab { padding: 6px 14px; border-radius: 6px 6px 0 0; font-size: 12px; cursor: pointer; color: var(--txt-secondary); border: 1px solid transparent; border-bottom: none; transition: all 0.12s; }
+.admin-tab.active { background: var(--bg-card); color: var(--txt-primary); border-color: var(--border); font-weight: 500; }
+.admin-content { flex: 1; overflow-y: auto; padding: 20px; }
+.admin-section { max-width: 900px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { text-align: left; padding: 8px 10px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-tertiary); border-bottom: 1px solid var(--border); }
+.data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border-light); color: var(--txt-primary); }
+.data-table tr:hover td { background: var(--bg-secondary); }
+.score-bar { height: 4px; border-radius: 2px; background: var(--border); position: relative; }
+.score-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+
+/* ── TOAST ──────────────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--txt-primary); color: var(--bg-card);
+  padding: 10px 18px; border-radius: 8px; font-size: 13px;
+  opacity: 0; transition: all 0.25s; z-index: 9999; pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.error { background: var(--red); }
+
+/* ── NOTIF PANEL ─────────────────────────────────────────── */
+#notif-panel {
+  position: fixed; top: 50px; right: 12px;
+  width: 300px; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+  z-index: 300; display: none; flex-direction: column; max-height: 400px;
+}
+#notif-panel.open { display: flex; }
+.notif-header { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.notif-list { overflow-y: auto; flex: 1; }
+.notif-item { padding: 10px 14px; border-bottom: 1px solid var(--border-light); font-size: 12px; cursor: pointer; transition: background 0.1s; }
+.notif-item:hover { background: var(--bg-secondary); }
+.notif-item.unread { background: var(--accent-bg); }
+.notif-item .notif-ts { font-size: 10px; color: var(--txt-tertiary); margin-top: 2px; }
+
+/* ── SVG ICONS ───────────────────────────────────────────── */
+svg use { pointer-events: none; }
+
+/* ── SCROLLBAR ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SVG Icons -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <symbol id="ic-plus" viewBox="0 0 16 16"><line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="ic-zap" viewBox="0 0 16 16"><path d="M9 2L3 9h5l-1 5 7-7H9l1-5z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-check-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 16 16"><path d="M8 2L1.5 13h13L8 2z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/><line x1="8" y1="7" x2="8" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="12" r="0.8" fill="currentColor"/></symbol>
+  <symbol id="ic-activity" viewBox="0 0 16 16"><polyline points="1,8 4,8 6,3 8,13 10,6 12,8 15,8" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ic-layers" viewBox="0 0 16 16"><polygon points="8,1 15,5 8,9 1,5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/><path d="M1 10l7 4 7-4" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ic-bug" viewBox="0 0 16 16"><ellipse cx="8" cy="9" rx="4" ry="5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5.5 5.5A2.5 2.5 0 0110.5 5.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="8" y1="4" x2="8" y2="14" stroke="currentColor" stroke-width="1.2"/><line x1="4" y1="9" x2="2" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="12" y1="9" x2="14" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="11" x2="2" y2="12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="12" y1="11" x2="14" y2="12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-code" viewBox="0 0 16 16"><polyline points="5,4 1,8 5,12" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11,4 15,8 11,12" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><line x1="9" y1="2.5" x2="7" y2="13.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-server" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="5" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><rect x="2" y="9" width="12" height="5" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="5" cy="4.5" r="0.8" fill="currentColor"/><circle cx="5" cy="11.5" r="0.8" fill="currentColor"/></symbol>
+  <symbol id="ic-task" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v3.5L2 11h12l-1.5-1.5V6A4.5 4.5 0 008 1.5z" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M6.5 11.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.2" fill="none"/></symbol>
+  <symbol id="ic-settings" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M2.93 2.93l1.41 1.41M11.66 11.66l1.41 1.41M2.93 13.07l1.41-1.41M11.66 4.34l1.41-1.41" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 16 16"><line x1="4" y1="4" x2="12" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="4" x2="4" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M2.5 13.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ic-users" viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M1 13c0-2.5 2-4 5-4s5 1.5 5 4" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M14 13c0-2-1.5-3-3.5-3" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ic-trending-down" viewBox="0 0 16 16"><polyline points="1,4 6,9 9,6 15,12" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10,12 15,12 15,7" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-logout" viewBox="0 0 16 16"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M10.5 10.5L13 8l-2.5-2.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-sprint" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M8 4v4l3 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 16 16"><polyline points="2,12 5,8 8,10 12,5 14,7" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+</svg>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Scrum<span>ban</span></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="admin@scrumban.local" value="admin@scrumban.local">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="login-senha" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="btn-primary" onclick="fazerLogin()">Entrar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="topbar-left">
+      <div class="logo">Scrum<span>ban</span></div>
+      <select class="project-select" id="project-select" onchange="trocarProjeto()"></select>
+      <div class="sprint-badge" id="sprint-badge">—</div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="toggleNotif()" title="Notificações">
+        <svg width="14" height="14"><use href="#ic-bell"/></svg>
+        <div class="notif-badge" id="notif-badge" style="display:none"></div>
+      </button>
+      <button class="icon-btn" id="admin-btn" onclick="abrirAdmin()" title="Painel Admin" style="display:none">
+        <svg width="14" height="14"><use href="#ic-settings"/></svg>
+      </button>
+      <div class="avatar" id="user-avatar" title="Usuário" onclick="logout()"></div>
+      <button class="btn-new" onclick="abrirNovoCard()">
+        <svg width="12" height="12"><use href="#ic-plus"/></svg>
+        Novo Card
+      </button>
+    </div>
+  </div>
+
+  <!-- SUBBAR -->
+  <div id="subbar">
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('board',this)">Board</div>
+      <div class="tab" onclick="setTab('backlog',this)">Backlog</div>
+      <div class="tab" onclick="setTab('sprints',this)">Sprints</div>
+      <div class="tab" onclick="setTab('epicos',this)">Épicos</div>
+    </div>
+    <div class="filters">
+      <input type="text" class="search-input" id="busca-input" placeholder="Buscar..." oninput="aplicarFiltros()">
+      <button class="filter-btn" id="filter-bloqueado" onclick="toggleFiltro('bloqueado')">
+        <svg width="11" height="11"><use href="#ic-lock"/></svg>
+        Bloqueados
+      </button>
+      <button class="filter-btn" id="filter-meus" onclick="toggleFiltro('meus')">
+        <svg width="11" height="11"><use href="#ic-user"/></svg>
+        Meus cards
+      </button>
+    </div>
+  </div>
+
+  <!-- BOARD CONTAINER -->
+  <div id="board-container">
+    <div id="board"></div>
+  </div>
+
+  <!-- METRICS BAR -->
+  <div id="metrics-bar">
+    <div class="metric">
+      <span class="metric-label"><svg width="11" height="11"><use href="#ic-zap"/></svg> Velocidade</span>
+      <span class="metric-value" id="m-velocidade">—</span>
+      <div class="vel-bars" id="m-vel-bars"></div>
+    </div>
+    <div class="metric">
+      <span class="metric-label"><svg width="11" height="11"><use href="#ic-clock"/></svg> Lead Time</span>
+      <span class="metric-value" id="m-leadtime">—</span>
+      <span class="metric-sub">média 30 dias</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label"><svg width="11" height="11"><use href="#ic-activity"/></svg> Throughput</span>
+      <span class="metric-value" id="m-throughput">—</span>
+      <span class="metric-sub">esta semana</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label"><svg width="11" height="11"><use href="#ic-lock"/></svg> Bloqueados</span>
+      <span class="metric-value" id="m-bloqueados" style="color:var(--red)">0</span>
+      <span class="metric-sub" id="m-bloqueados-sub"></span>
+    </div>
+    <div class="metric">
+      <span class="metric-label"><svg width="11" height="11"><use href="#ic-layers"/></svg> WIP Total</span>
+      <span class="metric-value" id="m-wip">—</span>
+      <span class="metric-sub" id="m-wip-sub"></span>
+    </div>
+    <div class="metric">
+      <span class="metric-label"><svg width="11" height="11"><use href="#ic-check-circle"/></svg> Sprint</span>
+      <span class="metric-value" id="m-sprint">—</span>
+      <span class="metric-sub" id="m-sprint-sub"></span>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL CARD DETAIL -->
+<div id="modal-overlay" onclick="fecharModal(event)">
+  <div id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-type" id="modal-tipo"></div>
+        <div class="modal-title" id="modal-titulo"></div>
+      </div>
+      <button class="modal-close" onclick="fecharModalForce()">
+        <svg width="12" height="12"><use href="#ic-x"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-main" id="modal-main"></div>
+      <div class="modal-side" id="modal-side"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div id="notif-panel">
+  <div class="notif-header">
+    <strong style="font-size:12px">Notificações</strong>
+    <button class="btn-sm btn-sm-ghost" onclick="lerTodasNotifs()">Ler todas</button>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel">
+  <div class="admin-topbar">
+    <strong>Painel Administrativo</strong>
+    <button class="btn-sm btn-sm-ghost" onclick="fecharAdmin()">
+      <svg width="12" height="12"><use href="#ic-x"/></svg> Fechar
+    </button>
+  </div>
+  <div class="admin-tabs">
+    <div class="admin-tab active" onclick="setAdminTab('usuarios',this)">Usuários</div>
+    <div class="admin-tab" onclick="setAdminTab('scores',this)">Produtividade</div>
+    <div class="admin-tab" onclick="setAdminTab('auditoria',this)">Auditoria</div>
+    <div class="admin-tab" onclick="setAdminTab('automacoes',this)">Automações</div>
+  </div>
+  <div class="admin-content" id="admin-content"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── ESTADO ───────────────────────────────────────────────────
+const API = '';  // mesmo host
+let token = '';
+let usuario = null;
+let projetos = [];
+let projetoAtual = null;
+let colunas = [];
+let cards = [];
+let filtros = { bloqueado: false, meus: false };
+let ws = null;
+let dragCard = null;
+let dashData = null;
+
+// ── UTILS ────────────────────────────────────────────────────
+async function req(method, path, body) {
+  const r = await fetch(API + '/api' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw { status: r.status, erro: data.erro || 'Erro' };
+  return data;
+}
+
+function toast(msg, tipo = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (tipo === 'error' ? ' error' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = '', 3000);
+}
+
+function tsRelativo(d) {
+  if (!d) return '—';
+  const diff = Date.now() - new Date(d).getTime();
+  if (diff < 60000) return 'agora';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'min';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h';
+  return Math.floor(diff/86400000) + 'd';
+}
+
+// ── LOGIN ────────────────────────────────────────────────────
+async function fazerLogin() {
+  const email = document.getElementById('login-email').value;
+  const senha = document.getElementById('login-senha').value;
+  try {
+    const data = await req('POST', '/auth/login', { email, senha });
+    token = data.token;
+    usuario = data.usuario;
+    localStorage.setItem('scrumban_token', token);
+    localStorage.setItem('scrumban_user', JSON.stringify(usuario));
+    iniciarApp();
+  } catch(e) {
+    document.getElementById('login-error').textContent = e.erro || 'Erro ao entrar';
+  }
+}
+
+async function logout() {
+  if (!confirm('Sair do sistema?')) return;
+  try { await req('POST', '/auth/logout'); } catch {}
+  token = ''; usuario = null;
+  localStorage.removeItem('scrumban_token');
+  localStorage.removeItem('scrumban_user');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+document.getElementById('login-senha').addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin(); });
+
+// ── INIT ─────────────────────────────────────────────────────
+async function iniciarApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  // Avatar
+  const av = document.getElementById('user-avatar');
+  av.textContent = usuario.avatar_iniciais || '?';
+  av.style.background = usuario.avatar_cor || '#EEEDFE';
+  av.style.color = usuario.avatar_txt || '#3C3489';
+  av.title = usuario.nome + ' — clique para sair';
+
+  // Admin btn
+  if (['owner','admin'].includes(usuario.papel)) {
+    document.getElementById('admin-btn').style.display = 'flex';
+  }
+
+  await carregarProjetos();
+  conectarWS();
+  carregarNotificacoes();
+  setInterval(carregarNotificacoes, 30000);
+  setInterval(carregarDashboard, 15000);
+}
+
+// Auto-login
+window.addEventListener('DOMContentLoaded', () => {
+  const t = localStorage.getItem('scrumban_token');
+  const u = localStorage.getItem('scrumban_user');
+  if (t && u) {
+    token = t;
+    usuario = JSON.parse(u);
+    iniciarApp();
+  }
+});
+
+// ── PROJETOS ─────────────────────────────────────────────────
+async function carregarProjetos() {
+  projetos = await req('GET', '/projetos');
+  const sel = document.getElementById('project-select');
+  sel.innerHTML = projetos.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+  if (projetos.length) {
+    projetoAtual = projetos[0].id;
+    await carregarBoard();
+  }
+}
+
+async function trocarProjeto() {
+  projetoAtual = parseInt(document.getElementById('project-select').value);
+  await carregarBoard();
+}
+
+// ── BOARD ─────────────────────────────────────────────────────
+async function carregarBoard() {
+  const [cols, cds] = await Promise.all([
+    req('GET', `/projetos/${projetoAtual}/colunas`),
+    req('GET', `/projetos/${projetoAtual}/cards`)
+  ]);
+  colunas = cols;
+  cards = cds;
+  renderBoard();
+  carregarDashboard();
+}
+
+function aplicarFiltros() {
+  renderBoard();
+}
+
+function cardPassaFiltro(c) {
+  const busca = document.getElementById('busca-input').value.toLowerCase();
+  if (busca && !c.titulo.toLowerCase().includes(busca)) return false;
+  if (filtros.bloqueado && !c.bloqueado) return false;
+  if (filtros.meus && !cardTemUsuario(c, usuario.id)) return false;
+  return true;
+}
+
+function cardTemUsuario(c, id) {
+  if (!c.responsaveis) return false;
+  const rs = typeof c.responsaveis === 'string' ? JSON.parse(c.responsaveis) : (c.responsaveis || []);
+  return rs.some(r => r.id === id);
+}
+
+function toggleFiltro(nome) {
+  filtros[nome] = !filtros[nome];
+  document.getElementById('filter-' + nome).classList.toggle('ativo', filtros[nome]);
+  renderBoard();
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  colunas.forEach(col => {
+    const colCards = cards.filter(c => c.coluna_id === col.id && cardPassaFiltro(c));
+    const wipAlt = col.wip_limit > 0 && colCards.length >= col.wip_limit;
+
+    const colEl = document.createElement('div');
+    colEl.className = 'col';
+    colEl.dataset.colId = col.id;
+
+    colEl.innerHTML = `
+      <div class="col-header ${wipAlt ? 'col-wip-warn' : ''}" style="background:${col.cor_header}">
+        <span class="col-titulo" style="color:${col.cor_titulo}">${col.nome}</span>
+        <span class="col-count" style="background:${wipAlt ? '#F7C1C1' : col.cor_badge};color:${wipAlt ? '#791F1F' : col.cor_titulo}">
+          ${colCards.length}${col.wip_limit > 0 ? '/' + col.wip_limit : ''}
+        </span>
+      </div>
+      <div class="col-body" id="col-body-${col.id}"></div>
+      <button class="add-card" onclick="abrirNovoCard(${col.id})">
+        <svg width="12" height="12"><use href="#ic-plus"/></svg>
+        Adicionar
+      </button>
+    `;
+    board.appendChild(colEl);
+
+    const body = colEl.querySelector('.col-body');
+    colCards.forEach(c => body.appendChild(renderCard(c)));
+
+    // Drag over
+    body.addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drag-over'); });
+    body.addEventListener('dragleave', () => body.classList.remove('drag-over'));
+    body.addEventListener('drop', e => { e.preventDefault(); body.classList.remove('drag-over'); soltarCard(col.id, body); });
+  });
+}
+
+function renderCard(c) {
+  const el = document.createElement('div');
+  el.className = 'card' + (c.bloqueado ? ' blocked' : '') + (c.risco_atraso >= 70 ? ' risco-alto' : '');
+  el.dataset.id = c.id;
+  el.draggable = true;
+
+  const rs = parseJSON(c.responsaveis, []);
+  const avs = rs.slice(0,3).map(r => `<div class="card-av" style="background:${r.cor};color:${r.txt}" title="${r.nome}">${r.iniciais}</div>`).join('');
+
+  const chkTotal = parseInt(c.checklist_total) || 0;
+  const chkFeito = parseInt(c.checklist_feito) || 0;
+
+  el.innerHTML = `
+    ${c.bloqueado ? `<div class="blocked-badge" style="margin-bottom:5px"><svg width="9" height="9"><use href="#ic-lock"/></svg>Bloqueado</div>` : ''}
+    <div>
+      <span class="card-tag tag-${c.tipo}">${tipoIcon(c.tipo)}${tipoLabel(c.tipo)}</span>
+    </div>
+    <div class="card-title">${esc(c.titulo)}</div>
+    ${chkTotal > 0 ? `<div class="card-indicators"><svg width="10" height="10"><use href="#ic-task"/></svg>${chkFeito}/${chkTotal} ${c.total_comentarios > 0 ? `<svg width="10" height="10" style="margin-left:4px"><use href="#ic-bell"/></svg>${c.total_comentarios}` : ''}</div>` : ''}
+    <div class="card-sep"></div>
+    <div class="card-meta">
+      <span class="card-points">${c.pontos || 0} pts</span>
+      <div class="card-footer">
+        <div class="p-dot p-${c.prioridade}" title="Prioridade: ${c.prioridade}"></div>
+        ${avs}
+      </div>
+    </div>
+  `;
+
+  el.addEventListener('dragstart', () => { dragCard = c.id; el.classList.add('dragging'); });
+  el.addEventListener('dragend', () => { dragCard = null; el.classList.remove('dragging'); });
+  el.addEventListener('click', () => abrirCard(c.id));
+
+  return el;
+}
+
+async function soltarCard(colunaId, body) {
+  if (!dragCard) return;
+  const ordem = body.children.length;
+  try {
+    await req('PUT', `/cards/${dragCard}/mover`, { coluna_id: colunaId, ordem });
+    await carregarBoard();
+  } catch(e) {
+    if (e.status === 422) toast('WIP Limit atingido nesta coluna!', 'error');
+    else toast('Erro ao mover card', 'error');
+  }
+}
+
+// ── MODAL CARD ────────────────────────────────────────────────
+async function abrirCard(id) {
+  const c = await req('GET', `/cards/${id}`);
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.add('open');
+
+  document.getElementById('modal-tipo').innerHTML = `<span class="card-tag tag-${c.tipo}">${tipoIcon(c.tipo)}${tipoLabel(c.tipo)}</span>`;
+  document.getElementById('modal-titulo').textContent = c.titulo;
+
+  // Main
+  const main = document.getElementById('modal-main');
+  const chkHtml = (c.checklist||[]).map(ch => `
+    <div class="checklist-item">
+      <input type="checkbox" ${ch.concluido ? 'checked' : ''} onchange="toggleCheck(${ch.id},this.checked)">
+      <span class="${ch.concluido ? 'done' : ''}">${esc(ch.texto)}</span>
+    </div>
+  `).join('');
+
+  const comHtml = (c.comentarios||[]).map(co => `
+    <div class="comment">
+      <div class="comment-header">
+        <div class="card-av" style="background:${co.avatar_cor};color:${co.avatar_txt}">${co.avatar_iniciais}</div>
+        <span class="comment-autor">${esc(co.autor_nome)}</span>
+        <span class="comment-ts">${tsRelativo(co.criado_em)}</span>
+      </div>
+      <div class="comment-txt">${esc(co.texto)}</div>
+    </div>
+  `).join('');
+
+  const histHtml = (c.historico||[]).slice(0,8).map(h => `
+    <div class="hist-item">
+      <span>${esc(h.usuario_nome||'Sistema')}</span>
+      <span>${tipoHistorico(h.tipo)}</span>
+      <span class="ts">${tsRelativo(h.criado_em)}</span>
+    </div>
+  `).join('');
+
+  main.innerHTML = `
+    ${c.descricao ? `<div><div class="modal-section-title">Descrição</div><div class="modal-desc">${esc(c.descricao)}</div></div>` : ''}
+    ${chkHtml ? `<div><div class="modal-section-title">Checklist (${c.checklist.filter(x=>x.concluido).length}/${c.checklist.length})</div>${chkHtml}</div>` : ''}
+    <div>
+      <div class="modal-section-title">Comentários</div>
+      <div id="modal-comments">${comHtml || '<div style="color:var(--txt-tertiary);font-size:12px">Sem comentários</div>'}</div>
+      <div class="comment-input-row">
+        <textarea class="comment-input" id="novo-comentario" rows="2" placeholder="Adicionar comentário..."></textarea>
+        <button class="btn-sm btn-sm-primary" onclick="enviarComentario(${c.id})">Enviar</button>
+      </div>
+    </div>
+    ${histHtml ? `<div><div class="modal-section-title">Histórico</div>${histHtml}</div>` : ''}
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      ${c.bloqueado
+        ? `<button class="btn-sm btn-sm-ghost" onclick="desbloquearCard(${c.id})">Desbloquear</button>`
+        : `<button class="btn-sm btn-sm-danger" onclick="bloquearCard(${c.id})">Bloquear</button>`}
+      <button class="btn-sm btn-sm-danger" onclick="deletarCard(${c.id})">Deletar</button>
+    </div>
+  `;
+
+  // Side
+  const rs = (c.responsaveis||[]).map(r =>
+    `<div class="card-av" style="background:${r.avatar_cor};color:${r.avatar_txt};width:24px;height:24px;font-size:10px" title="${r.nome}">${r.avatar_iniciais}</div>`
+  ).join('');
+
+  document.getElementById('modal-side').innerHTML = `
+    <div class="modal-side-item"><strong>Prioridade</strong>${prioLabel(c.prioridade)}</div>
+    <div class="modal-side-item"><strong>Pontos</strong>${c.pontos || 0}</div>
+    <div class="modal-side-item"><strong>Responsáveis</strong><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px">${rs || '—'}</div></div>
+    <div class="modal-side-item"><strong>Criado</strong>${new Date(c.criado_em).toLocaleDateString('pt-BR')}</div>
+    ${c.data_fim ? `<div class="modal-side-item"><strong>Prazo</strong>${new Date(c.data_fim).toLocaleDateString('pt-BR')}</div>` : ''}
+    ${c.risco_atraso > 0 ? `<div class="modal-side-item"><strong>Risco de atraso</strong><div style="display:flex;align-items:center;gap:6px;margin-top:4px"><div class="score-bar" style="flex:1"><div class="score-fill" style="width:${c.risco_atraso}%;background:${c.risco_atraso>70?'var(--red)':'#EF9F27'}"></div></div><span style="font-size:10px;font-family:monospace">${c.risco_atraso}%</span></div></div>` : ''}
+    ${c.bloqueado && c.motivo_bloqueio ? `<div class="modal-side-item"><strong>Motivo bloqueio</strong><span style="color:var(--red);font-size:11px">${esc(c.motivo_bloqueio)}</span></div>` : ''}
+  `;
+}
+
+function fecharModal(e) { if (e.target === document.getElementById('modal-overlay')) fecharModalForce(); }
+function fecharModalForce() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+async function enviarComentario(cardId) {
+  const txt = document.getElementById('novo-comentario').value.trim();
+  if (!txt) return;
+  await req('POST', `/cards/${cardId}/comentarios`, { texto: txt });
+  await abrirCard(cardId);
+  toast('Comentário adicionado');
+}
+
+async function toggleCheck(id, val) {
+  await req('PUT', `/checklist/${id}`, { concluido: val });
+}
+
+async function bloquearCard(id) {
+  const motivo = prompt('Motivo do bloqueio:');
+  if (motivo === null) return;
+  await req('PUT', `/cards/${id}/bloquear`, { motivo });
+  fecharModalForce();
+  await carregarBoard();
+  toast('Card bloqueado');
+}
+
+async function desbloquearCard(id) {
+  await req('PUT', `/cards/${id}/desbloquear`);
+  fecharModalForce();
+  await carregarBoard();
+  toast('Card desbloqueado');
+}
+
+async function deletarCard(id) {
+  if (!confirm('Deletar este card?')) return;
+  await req('DELETE', `/cards/${id}`);
+  fecharModalForce();
+  await carregarBoard();
+  toast('Card deletado');
+}
+
+// ── NOVO CARD ─────────────────────────────────────────────────
+async function abrirNovoCard(colId) {
+  const titulo = prompt('Título do novo card:');
+  if (!titulo) return;
+  const colunaId = colId || colunas[0]?.id;
+  try {
+    await req('POST', `/projetos/${projetoAtual}/cards`, {
+      coluna_id: colunaId, titulo, tipo: 'task', prioridade: 'media', pontos: 0
+    });
+    await carregarBoard();
+    toast('Card criado!');
+  } catch(e) { toast(e.erro || 'Erro ao criar card', 'error'); }
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function setTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // Apenas board está implementado nesta versão
+  if (tab !== 'board') toast('Aba em construção — em breve!');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function carregarDashboard() {
+  if (!projetoAtual) return;
+  try {
+    dashData = await req('GET', `/projetos/${projetoAtual}/dashboard`);
+    const d = dashData;
+
+    // Sprint badge
+    if (d.sprint) {
+      document.getElementById('sprint-badge').textContent =
+        d.sprint.nome + (d.sprint.dias_restantes != null ? ` · ${d.sprint.dias_restantes}d` : '');
+    }
+
+    // Métricas
+    document.getElementById('m-velocidade').textContent = d.velocidade.length
+      ? (d.velocidade[d.velocidade.length-1]?.pts || 0) + ' pts' : '—';
+
+    // Vel bars
+    const vb = document.getElementById('m-vel-bars');
+    const maxV = Math.max(...d.velocidade.map(v => v.pts), 1);
+    vb.innerHTML = d.velocidade.map((v, i) => {
+      const h = Math.round((v.pts / maxV) * 20);
+      const last = i === d.velocidade.length - 1;
+      return `<div class="vel-bar ${last?'cur':''}" style="height:${Math.max(4,h)}px"></div>`;
+    }).join('');
+
+    document.getElementById('m-leadtime').textContent = d.lead_time_avg ? d.lead_time_avg + 'd' : '—';
+    document.getElementById('m-throughput').textContent = d.throughput_semana + ' itens';
+
+    const bl = d.bloqueados;
+    document.getElementById('m-bloqueados').textContent = bl;
+    document.getElementById('m-bloqueados-sub').innerHTML = bl > 0
+      ? `<svg width="10" height="10"><use href="#ic-alert"/></svg>ação necessária` : 'ok';
+    document.getElementById('m-bloqueados').style.color = bl > 0 ? 'var(--red)' : 'var(--txt-primary)';
+
+    // WIP
+    const wip = d.colunasResumo.find(c => c.tipo === 'normal');
+    const totalWip = d.colunasResumo.filter(c => c.tipo === 'normal').reduce((a, c) => a + parseInt(c.total), 0);
+    document.getElementById('m-wip').textContent = totalWip;
+
+    // Sprint progresso
+    if (d.sprint) {
+      document.getElementById('m-sprint').textContent = d.sprint.progresso + '%';
+      document.getElementById('m-sprint-sub').textContent = d.sprint.nome;
+    }
+  } catch(e) {}
+}
+
+// ── NOTIFICAÇÕES ──────────────────────────────────────────────
+async function carregarNotificacoes() {
+  try {
+    const notifs = await req('GET', '/notificacoes');
+    const naoLidas = notifs.filter(n => !n.lida).length;
+    document.getElementById('notif-badge').style.display = naoLidas > 0 ? 'block' : 'none';
+
+    const list = document.getElementById('notif-list');
+    list.innerHTML = notifs.slice(0, 20).map(n => `
+      <div class="notif-item ${!n.lida ? 'unread' : ''}" onclick="lerNotif(${n.id})">
+        <div>${esc(n.titulo || n.tipo)}</div>
+        ${n.mensagem ? `<div style="color:var(--txt-secondary);font-size:11px;margin-top:2px">${esc(n.mensagem)}</div>` : ''}
+        <div class="notif-ts">${tsRelativo(n.criado_em)}</div>
+      </div>
+    `).join('') || '<div style="padding:14px;text-align:center;font-size:12px;color:var(--txt-tertiary)">Sem notificações</div>';
+  } catch {}
+}
+
+function toggleNotif() {
+  const p = document.getElementById('notif-panel');
+  p.classList.toggle('open');
+}
+
+async function lerNotif(id) {
+  await req('PUT', `/notificacoes/${id}/ler`);
+  await carregarNotificacoes();
+}
+
+async function lerTodasNotifs() {
+  await req('PUT', '/notificacoes/ler-todas');
+  await carregarNotificacoes();
+}
+
+document.addEventListener('click', e => {
+  const p = document.getElementById('notif-panel');
+  if (p.classList.contains('open') && !p.contains(e.target) && !e.target.closest('.icon-btn')) {
+    p.classList.remove('open');
+  }
+});
+
+// ── ADMIN PANEL ───────────────────────────────────────────────
+function abrirAdmin() { document.getElementById('admin-panel').classList.add('open'); setAdminTab('usuarios', document.querySelector('.admin-tab')); }
+function fecharAdmin() { document.getElementById('admin-panel').classList.remove('open'); }
+
+async function setAdminTab(tab, el) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const content = document.getElementById('admin-content');
+  content.innerHTML = '<div style="color:var(--txt-tertiary);font-size:12px">Carregando...</div>';
+
+  if (tab === 'usuarios') {
+    const users = await req('GET', '/usuarios');
+    content.innerHTML = `
+      <div class="admin-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <strong>${users.length} usuários cadastrados</strong>
+          <button class="btn-sm btn-sm-primary" onclick="novoUsuario()">+ Novo usuário</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Nome</th><th>Email</th><th>Papel</th><th>Último login</th><th>Status</th></tr></thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:7px">
+                  <div class="card-av" style="background:${u.avatar_cor};color:${u.avatar_txt}">${u.avatar_iniciais}</div>
+                  ${esc(u.nome)}
+                </div></td>
+                <td style="color:var(--txt-secondary)">${esc(u.email)}</td>
+                <td><span class="card-tag tag-${u.papel === 'owner' ? 'devops' : u.papel === 'admin' ? 'feature' : 'task'}" style="font-size:10px">${u.papel}</span></td>
+                <td style="color:var(--txt-tertiary);font-size:11px">${u.ultimo_login ? new Date(u.ultimo_login).toLocaleString('pt-BR') : '—'}</td>
+                <td><span style="color:${u.ativo ? 'var(--green)' : 'var(--red)';font-size:11px}">${u.ativo ? 'Ativo' : 'Inativo'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  if (tab === 'scores') {
+    const data = await req('GET', `/projetos/${projetoAtual}/analytics`);
+    content.innerHTML = `
+      <div class="admin-section">
+        <div style="margin-bottom:14px"><strong>Scores de Produtividade</strong> <span style="font-size:11px;color:var(--txt-tertiary)">— visível apenas para owner/admin/lead</span></div>
+        <table class="data-table">
+          <thead><tr><th>Membro</th><th>Score</th><th>Pts Entregues</th><th>Cycle Time</th><th>Bloqueios</th><th>Retrabalho</th></tr></thead>
+          <tbody>
+            ${data.scores.map(s => `
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:7px">
+                  <div class="card-av" style="background:${s.avatar_cor};color:${s.avatar_txt}">${s.avatar_iniciais}</div>
+                  ${esc(s.nome)}
+                </div></td>
+                <td style="width:120px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="score-bar" style="flex:1"><div class="score-fill" style="width:${s.score_final}%"></div></div>
+                    <span style="font-size:11px;font-family:monospace">${parseFloat(s.score_final).toFixed(0)}</span>
+                  </div>
+                </td>
+                <td>${s.pts_entregues}</td>
+                <td>${parseFloat(s.cycle_time_avg||0).toFixed(1)}d</td>
+                <td style="color:${s.freq_bloqueios>2?'var(--red)':'inherit'}">${s.freq_bloqueios}</td>
+                <td style="color:${s.taxa_retrabalho>1?'var(--yellow)':'inherit'}">${s.taxa_retrabalho}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="6" style="color:var(--txt-tertiary);text-align:center;padding:20px">Sem dados ainda</td></tr>'}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  if (tab === 'auditoria') {
+    const rows = await req('GET', '/auditoria');
+    content.innerHTML = `
+      <div class="admin-section">
+        <div style="margin-bottom:14px"><strong>Log de Auditoria</strong></div>
+        <table class="data-table">
+          <thead><tr><th>Usuário</th><th>Ação</th><th>Entidade</th><th>IP</th><th>Quando</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${esc(r.usuario_nome||'Sistema')}</td>
+                <td>${esc(r.acao)}</td>
+                <td style="color:var(--txt-secondary)">${r.entidade||'—'} ${r.entidade_id?'#'+r.entidade_id:''}</td>
+                <td style="font-family:monospace;font-size:11px;color:var(--txt-tertiary)">${r.ip||'—'}</td>
+                <td style="font-size:11px;color:var(--txt-tertiary)">${new Date(r.criado_em).toLocaleString('pt-BR')}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="5" style="color:var(--txt-tertiary);text-align:center;padding:20px">Sem registros</td></tr>'}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  if (tab === 'automacoes') {
+    content.innerHTML = `
+      <div class="admin-section">
+        <div style="margin-bottom:14px"><strong>Automações ativas</strong></div>
+        <div style="font-size:12px;color:var(--txt-secondary);line-height:1.7">
+          As automações são executadas a cada 10 minutos pelo engine.<br>
+          <br>
+          <strong>Regras padrão ativas:</strong><br>
+          • Cards parados em progresso por 3+ dias → bloqueados automaticamente<br>
+          • Ao fechar sprint → cards não concluídos voltam ao Backlog com tag carryover<br>
+          <br>
+          <em>Configuração visual de regras disponível em breve.</em>
+        </div>
+      </div>`;
+  }
+}
+
+async function novoUsuario() {
+  const nome = prompt('Nome do usuário:');
+  if (!nome) return;
+  const email = prompt('Email:');
+  if (!email) return;
+  const senha = prompt('Senha temporária:');
+  if (!senha) return;
+  const papel = prompt('Papel (owner/admin/lead/dev/qa/viewer):', 'dev');
+  try {
+    await req('POST', '/usuarios', { nome, email, senha, papel: papel||'dev' });
+    toast('Usuário criado!');
+    setAdminTab('usuarios', document.querySelector('.admin-tab.active'));
+  } catch(e) { toast(e.erro || 'Erro ao criar usuário', 'error'); }
+}
+
+// ── WEBSOCKET ─────────────────────────────────────────────────
+function conectarWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onmessage = (e) => {
+    const { evento, dados } = JSON.parse(e.data);
+    if (['card_criado','card_movido','card_editado','card_bloqueado','card_desbloqueado','card_deletado'].includes(evento)) {
+      carregarBoard();
+    }
+    if (evento === 'comentario') toast(`Novo comentário no card #${dados.card_id}`);
+  };
+  ws.onclose = () => setTimeout(conectarWS, 3000);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function parseJSON(v, def) { try { return typeof v === 'string' ? JSON.parse(v) : (v || def); } catch { return def; } }
+
+function tipoIcon(tipo) {
+  const map = { feature:'#ic-layers', bug:'#ic-bug', debt:'#ic-code', devops:'#ic-server', task:'#ic-task' };
+  return `<svg width="10" height="10"><use href="${map[tipo]||'#ic-task'}"/></svg>`;
+}
+function tipoLabel(tipo) {
+  return { feature:'Feature', bug:'Bug', debt:'Tech Debt', devops:'DevOps', task:'Task' }[tipo] || tipo;
+}
+function tipoHistorico(t) {
+  return { mover:'moveu', criar:'criou', editar:'editou', bloquear:'bloqueou', desbloquear:'desbloqueou', comentar:'comentou', concluir:'concluiu', reabrir:'reabriu' }[t] || t;
+}
+function prioLabel(p) {
+  const c = { critica:'var(--red)', alta:'#E24B4A', media:'#EF9F27', baixa:'var(--green)' };
+  return `<span style="color:${c[p]||'inherit'};font-size:11px;font-weight:500">${p||'—'}</span>`;
+}
+</script>
+</body>
+</html>

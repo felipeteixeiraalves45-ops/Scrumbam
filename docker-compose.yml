@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+
+  # ── App Scrumban ────────────────────────────────────────────
+  scrumban-app:
+    build: ./backend
+    container_name: scrumban-app
+    restart: unless-stopped
+    ports:
+      - "3010:3010"
+    environment:
+      - DB_HOST=mysql_scrumban
+      - DB_PORT=3306
+      - DB_USER=root
+      - DB_PASS=937669
+      - DB_NAME=banco_scrumban
+      - PORT=3010
+      - JWT_SECRET=scrumban_jwt_secret_pernambucanas_2026
+    volumes:
+      - ./public:/app/public:ro
+    depends_on:
+      mysql_scrumban:
+        condition: service_healthy
+    networks:
+      - scrumban-net
+
+  # ── MySQL dedicado para o Scrumban ──────────────────────────
+  mysql_scrumban:
+    image: mysql:5.7
+    container_name: mysql_scrumban
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "937669"
+      MYSQL_DATABASE: banco_scrumban
+    volumes:
+      - scrumban_mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p937669"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - scrumban-net
+
+volumes:
+  scrumban_mysql_data:
+
+networks:
+  scrumban-net:
+    driver: bridge
